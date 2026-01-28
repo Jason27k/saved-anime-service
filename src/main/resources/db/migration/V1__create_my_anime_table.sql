@@ -1,0 +1,10 @@
+CREATE TABLE saved_anime (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY, 
+    user_id VARCHAR(255) NOT NULL, 
+    anime_id INTEGER NOT NULL, 
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    finished BOOLEAN NOT NULL DEFAULT FALSE,
+    episode INTEGER NOT NULL DEFAULT 1 
+);
+
+CREATE INDEX idx_anime_user_id ON saved_anime(user_id);
