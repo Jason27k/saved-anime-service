@@ -58,6 +58,10 @@ public class SavedAnimeService {
         return new AnimeStatsResponse(total, watching, completed, dropped);
     }
 
+    public List<SavedAnime> getUserAnimeByIds(String userId, List<Integer> animeIds) {
+        return savedAnimeRepository.findByUserIdAndAnimeIdIn(userId, animeIds);
+    }
+
     @Transactional
     public SavedAnime saveUserAnime(String userId, Integer animeId) {
         if (savedAnimeRepository.existsByUserIdAndAnimeId(userId, animeId)) {

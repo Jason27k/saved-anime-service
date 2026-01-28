@@ -139,6 +139,14 @@ public class SavedAnimeController {
         return ResponseEntity.ok(stats);
     }
 
+    @GetMapping("/api/users/{userId}/anime/batch")
+    public ResponseEntity<List<SavedAnimeResponse>> getUserAnimeByIds(
+            @PathVariable String userId,
+            @RequestParam List<Integer> animeIds) {
+        List<SavedAnime> anime = savedAnimeService.getUserAnimeByIds(userId, animeIds);
+        return ResponseEntity.ok(anime.stream().map(this::toResponse).toList());
+    }
+
     private SavedAnimeResponse toResponse(SavedAnime anime) {
         return new SavedAnimeResponse(
                 anime.getUserId(),
