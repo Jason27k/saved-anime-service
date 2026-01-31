@@ -1,4 +1,4 @@
-package com.animetrove.my_anime;
+package com.animetrove.my_anime.exception;
 
 public class ResourceNotFoundException extends RuntimeException {
     public ResourceNotFoundException(String message) {

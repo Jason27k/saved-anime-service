@@ -1,4 +1,4 @@
-package com.animetrove.my_anime;
+package com.animetrove.my_anime.exception;
 
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;

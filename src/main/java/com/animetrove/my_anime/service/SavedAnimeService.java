@@ -1,4 +1,4 @@
-package com.animetrove.my_anime;
+package com.animetrove.my_anime.service;
 
 import java.util.List;
 import java.util.Optional;
@@ -9,6 +9,13 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import com.animetrove.my_anime.dto.AnimeStatsResponse;
+import com.animetrove.my_anime.entity.AnimeStatus;
+import com.animetrove.my_anime.entity.SavedAnime;
+import com.animetrove.my_anime.exception.DuplicateResourceException;
+import com.animetrove.my_anime.exception.ResourceNotFoundException;
+import com.animetrove.my_anime.repository.SavedAnimeRepository;
 
 @Service
 public class SavedAnimeService {

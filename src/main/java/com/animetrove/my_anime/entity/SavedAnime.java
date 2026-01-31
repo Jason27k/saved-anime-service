@@ -1,4 +1,4 @@
-package com.animetrove.my_anime;
+package com.animetrove.my_anime.entity;
 
 import jakarta.persistence.*;
 import java.time.OffsetDateTime;

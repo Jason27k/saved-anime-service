@@ -1,6 +1,8 @@
-package com.animetrove.my_anime;
+package com.animetrove.my_anime.dto;
 
 import java.time.OffsetDateTime;
+
+import com.animetrove.my_anime.entity.AnimeStatus;
 
 public record SavedAnimeResponse(
         String userId,

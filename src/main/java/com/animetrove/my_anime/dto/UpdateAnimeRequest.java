@@ -1,4 +1,6 @@
-package com.animetrove.my_anime;
+package com.animetrove.my_anime.dto;
+
+import com.animetrove.my_anime.entity.AnimeStatus;
 
 import jakarta.validation.constraints.Min;
 

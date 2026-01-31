@@ -1,4 +1,4 @@
-package com.animetrove.my_anime;
+package com.animetrove.my_anime.repository;
 
 import java.util.List;
 import java.util.Optional;
@@ -6,6 +6,9 @@ import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+
+import com.animetrove.my_anime.entity.AnimeStatus;
+import com.animetrove.my_anime.entity.SavedAnime;
 
 public interface SavedAnimeRepository extends JpaRepository<SavedAnime, Long> {
     Page<SavedAnime> findByUserId(String userId, Pageable pageable);

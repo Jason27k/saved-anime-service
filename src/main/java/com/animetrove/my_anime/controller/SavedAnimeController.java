@@ -1,10 +1,24 @@
-package com.animetrove.my_anime;
+package com.animetrove.my_anime.controller;
 
 import org.springframework.web.bind.annotation.RestController;
+
+import com.animetrove.my_anime.CacheServiceClient;
+import com.animetrove.my_anime.dto.AnimeStatsResponse;
+import com.animetrove.my_anime.dto.SavedAnimeResponse;
+import com.animetrove.my_anime.dto.ScheduleEntryDto;
+import com.animetrove.my_anime.dto.UpdateAnimeRequest;
+import com.animetrove.my_anime.dto.WatchlistScheduleResponse;
+import com.animetrove.my_anime.entity.AnimeStatus;
+import com.animetrove.my_anime.entity.SavedAnime;
+import com.animetrove.my_anime.exception.ResourceNotFoundException;
+import com.animetrove.my_anime.service.SavedAnimeService;
 
 import jakarta.validation.Valid;
 
 import java.net.URI;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 import org.springframework.data.domain.Page;
@@ -23,9 +37,11 @@ import org.springframework.data.domain.Sort;
 @RestController
 public class SavedAnimeController {
     private final SavedAnimeService savedAnimeService;
+    private final CacheServiceClient cacheServiceClient;
 
-    public SavedAnimeController(SavedAnimeService savedAnimeService) {
+    public SavedAnimeController(SavedAnimeService savedAnimeService, CacheServiceClient cacheServiceClient) {
         this.savedAnimeService = savedAnimeService;
+        this.cacheServiceClient = cacheServiceClient;
     }
 
     @GetMapping("/api/users/{userId}/saved-anime")
@@ -145,6 +161,62 @@ public class SavedAnimeController {
             @RequestParam List<Integer> animeIds) {
         List<SavedAnime> anime = savedAnimeService.getUserAnimeByIds(userId, animeIds);
         return ResponseEntity.ok(anime.stream().map(this::toResponse).toList());
+    }
+
+    @GetMapping("/api/users/{userId}/watchlist-schedule/upcoming")
+    public ResponseEntity<WatchlistScheduleResponse> getUpcomingWatchlistSchedule(
+            @PathVariable String userId) {
+
+        List<SavedAnime> userAnime = savedAnimeService.getAllUserAnime(userId);
+        List<Integer> animeIds = userAnime.stream()
+                .map(SavedAnime::getAnimeId)
+                .toList();
+
+        if (animeIds.isEmpty()) {
+            return ResponseEntity.ok(new WatchlistScheduleResponse(List.of(), 0));
+        }
+
+        Instant now = Instant.now();
+        Instant startOfToday = now.atZone(ZoneId.of("UTC"))
+                .toLocalDate()
+                .atStartOfDay(ZoneId.of("UTC"))
+                .toInstant();
+        Instant endOfTomorrow = startOfToday.plus(2, ChronoUnit.DAYS);
+
+        List<ScheduleEntryDto> allSchedules = cacheServiceClient.getSchedule(
+                startOfToday.getEpochSecond(),
+                endOfTomorrow.getEpochSecond());
+
+        List<ScheduleEntryDto> userSchedules = allSchedules.stream()
+                .filter(schedule -> animeIds.contains(schedule.media().id()))
+                .sorted((a, b) -> Long.compare(a.airingAt(), b.airingAt()))
+                .toList();
+
+        return ResponseEntity.ok(new WatchlistScheduleResponse(userSchedules, userSchedules.size()));
+    }
+
+    @GetMapping("/api/users/{userId}/watchlist-schedule")
+    public ResponseEntity<WatchlistScheduleResponse> getWatchlistSchedule(
+            @PathVariable String userId,
+            @RequestParam Long startDate,
+            @RequestParam Long endDate) {
+
+        List<SavedAnime> userAnime = savedAnimeService.getAllUserAnime(userId);
+        List<Integer> animeIds = userAnime.stream()
+                .map(SavedAnime::getAnimeId)
+                .toList();
+
+        if (animeIds.isEmpty()) {
+            return ResponseEntity.ok(new WatchlistScheduleResponse(List.of(), 0));
+        }
+
+        List<ScheduleEntryDto> allSchedules = cacheServiceClient.getSchedule(startDate, endDate);
+
+        List<ScheduleEntryDto> userSchedules = allSchedules.stream()
+                .filter(schedule -> animeIds.contains(schedule.media().id()))
+                .toList();
+
+        return ResponseEntity.ok(new WatchlistScheduleResponse(userSchedules, userSchedules.size()));
     }
 
     private SavedAnimeResponse toResponse(SavedAnime anime) {
